@@ -1,0 +1,95 @@
+# ==========================================
+# GRACELAWN PROJECT - .gitignore
+# ==========================================
+
+# ─── ENVIRONMENT VARIABLES (SECRETS) ──────
+.env
+.env.local
+.env.production
+.env.development
+*.env
+!.env.example
+
+# ─── PYTHON ───────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv
+venv.bak/
+
+# ─── FLASK ────────────────────────────────
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Flask cache
+flask_session/
+
+# ─── DATABASES ────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ─── IDE & EDITORS ────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── LOGS ─────────────────────────────────
+*.log
+logs/
+*.log.*
+
+# ─── UPLOADS (if using local storage) ────
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+static/uploads/*
+!static/uploads/.gitkeep
+
+# ─── COMPILED FILES ───────────────────────
+*.pyc
+*.pyo
+*.pyd
+
+# ─── TESTING ──────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ─── MIGRATIONS (keep structure) ──────────
+migrations/versions/*.pyc
+
+# ─── PACKAGE MANAGEMENT ───────────────────
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+
+# ─── OS FILES ─────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ─── BACKUPS ──────────────────────────────
+*.bak
+*.backup
+*.old.env
