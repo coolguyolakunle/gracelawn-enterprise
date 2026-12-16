@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+
+# Replace with your Render or Railway URL (no trailing slash before /api)
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND-URL/api/:splat"
+  status = 200
+  force = true
