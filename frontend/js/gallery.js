@@ -1,4 +1,4 @@
-// Replaces the placeholder tiles with uploads from the admin panel
+// Adds admin uploads alongside the starter gallery images.
 function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -6,15 +6,24 @@ function el(tag, cls, text) {
   return n;
 }
 
-fetch('/api/gallery')
+fetch(window.gracelawnApiUrl('/api/gallery'))
   .then(r => r.ok ? r.json() : [])
   .then(items => {
     if (!items.length) return;
     const grid = document.getElementById('gallery-grid');
+    if (!grid) return;
     const active = document.querySelector('.filter-btn.bg-deep-green');
     const filter = active ? active.dataset.filter : 'all';
-    grid.innerHTML = '';
+    const existingUrls = new Set(
+      [...grid.querySelectorAll('img.gallery-img, video source')]
+        .map(media => new URL(media.getAttribute('src'), document.baseURI).href)
+    );
+
     items.forEach(item => {
+      const imageUrl = new URL(item.image_url, window.location.href).href;
+      if (existingUrls.has(imageUrl)) return;
+      existingUrls.add(imageUrl);
+
       const wrap = el('div', 'gallery-item');
       wrap.dataset.category = item.category;
       if (filter !== 'all' && filter !== item.category) wrap.style.display = 'none';
@@ -24,12 +33,12 @@ fetch('/api/gallery')
         media = el('video', 'w-full h-full object-cover');
         media.controls = true;
         const source = el('source');
-        source.src = item.image_url;
+        source.src = imageUrl;
         source.type = 'video/mp4';
         media.append(source);
       } else {
         media = el('img', 'w-full h-full object-cover gallery-img');
-        media.src = item.image_url;
+        media.src = imageUrl;
         media.alt = item.label || '';
       }
       const overlay = el('div', 'absolute inset-0 bg-deep-green/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center');

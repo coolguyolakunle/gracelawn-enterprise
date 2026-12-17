@@ -1,5 +1,5 @@
 // Fills in the text and links edited in the admin panel
-fetch('/api/content')
+fetch(window.gracelawnApiUrl('/api/content'))
   .then(r => r.ok ? r.json() : {})
   .then(c => {
     document.querySelectorAll('[data-content]').forEach(el => {

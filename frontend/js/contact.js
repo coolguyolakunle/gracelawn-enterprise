@@ -18,7 +18,7 @@ contactForm?.addEventListener('submit', async function (event) {
   }
 
   try {
-    const response = await fetch('/api/contact', {
+    const response = await fetch(window.gracelawnApiUrl('/api/contact'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(data)

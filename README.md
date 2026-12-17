@@ -15,6 +15,10 @@
 3. Set `FRONTEND_URL` on the backend to your Netlify address.
 
 ## Run locally
-- Backend: `cd backend`, add a `.env`, `pip install -r requirements.txt`, `flask --app gracelawn run`
-- Frontend: set the redirect in `netlify.toml` to `http://localhost:5000/api/:splat`,
-  then `cd frontend` and `npx netlify-cli dev`. Change it back before pushing.
+1. In `backend/.env`, set `FLASK_ENV=development` and
+   `LOCAL_FRONTEND_URL=http://localhost:8888`.
+2. Start Flask from `backend`: `pip install -r requirements.txt`, then `python gracelawn.py`.
+   The API and admin panel use the same local database, and development gallery uploads are saved under the ignored `backend/app/static/uploads` directory.
+3. From the repository root, run `npx netlify-cli dev` and open the local URL it prints.
+   Local frontend requests go to Flask on port 5000. Deployed pages use Netlify's `/api` proxy.
+4. On Render, set `FRONTEND_URL` to the deployed Netlify URL and leave `FLASK_ENV` unset.

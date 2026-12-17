@@ -1,5 +1,6 @@
 import os
-from flask import Flask
+from urllib.parse import urlsplit
+from flask import Flask, request
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -12,6 +13,24 @@ migrate = Migrate()
 
 def create_app():
     app = Flask(__name__)
+
+    @app.after_request
+    def allow_local_frontend(response):
+        origin = request.headers.get('Origin')
+        if origin:
+            try:
+                parsed_origin = urlsplit(origin)
+            except ValueError:
+                parsed_origin = None
+
+            if (parsed_origin
+                    and parsed_origin.scheme in {'http', 'https'}
+                    and parsed_origin.hostname in {'localhost', '127.0.0.1', '::1'}):
+                response.headers['Access-Control-Allow-Origin'] = origin
+                response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+                response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+                response.headers.add('Vary', 'Origin')
+        return response
 
     # ─── BASIC CONFIG ─────────────────────────────
     # SECRET_KEY must be set in .env file (no insecure fallback)

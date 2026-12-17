@@ -1,4 +1,5 @@
 import os
+import uuid
 from app import db
 from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify, current_app
 from flask_login import login_user, logout_user, login_required, current_user
@@ -107,21 +108,35 @@ def upload_image():
     try:
         is_video = file.filename.lower().endswith(('mp4', 'mov', 'avi', 'webm'))
 
-        if is_video:
-            result = cloudinary.uploader.upload(
-                file,
-                resource_type="video",
-                folder="gracelawn/gallery"
-            )
+        if os.getenv('FLASK_ENV') == 'development':
+            gallery_upload_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'gallery')
+            os.makedirs(gallery_upload_dir, exist_ok=True)
+            extension = os.path.splitext(secure_filename(file.filename))[1].lower()
+            stored_name = f'{uuid.uuid4().hex}{extension}'
+            file.save(os.path.join(gallery_upload_dir, stored_name))
+            image_url = url_for('static', filename=f'uploads/gallery/{stored_name}', _external=True)
+            public_id = f'local:gallery/{stored_name}'
         else:
-            result = cloudinary.uploader.upload(
-                file,
-                folder="gracelawn/gallery"
-            )
+            if is_video:
+                result = cloudinary.uploader.upload(
+                    file,
+                    resource_type="video",
+                    folder="gracelawn/gallery"
+                )
+            else:
+                result = cloudinary.uploader.upload(
+                    file,
+                    folder="gracelawn/gallery"
+                )
+            image_url = result.get('secure_url')
+            public_id = result.get('public_id')
+
+            if not image_url or not public_id:
+                raise ValueError('Cloudinary did not return the uploaded file details.')
 
         item = GalleryItem(
-            image_url=result.get('secure_url'),
-            public_id=result.get('public_id'),
+            image_url=image_url,
+            public_id=public_id,
             label=label,
             category=category,
             caption=caption,
@@ -166,7 +181,12 @@ def del_gallery_item(item_id):
 
     if item:
         try:
-            if item.public_id:
+            if item.public_id and item.public_id.startswith('local:'):
+                filename = secure_filename(item.public_id.split('/', 1)[-1])
+                local_path = os.path.join(current_app.config['UPLOAD_FOLDER'], 'gallery', filename)
+                if os.path.isfile(local_path):
+                    os.remove(local_path)
+            elif item.public_id:
                 cloudinary.uploader.destroy(item.public_id, resource_type=item.media_type or "image")
         except:
             pass
